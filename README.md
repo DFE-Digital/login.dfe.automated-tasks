@@ -89,7 +89,7 @@ Each function is registered in `src/index.ts` and configured with:
 
 - `deactivateUnusedAccounts`:
   - Default Timer: Midnight on the first day of every month.
-  - Description: Deactivates and creates audit records for any users whose last login is older than 2 years from the current run date, or if their account was created over 2 years from the current run date and they never logged in since verifying their email address. QA regression-pack accounts listed in `src/functions/utils/protectedTestAccountEmails.ts` are never deactivated.
+  - Description: Deactivates and creates audit records for any users whose last login is older than 2 years from the current run date, or if their account was created over 2 years from the current run date and they never logged in since verifying their email address. QA regression-pack accounts listed in `src/functions/utils/protectedTestAccountEmails.ts` are excluded from this task.
 - `reconcileEntraDsiDrift`:
   - Default Timer: 3AM on every Monday.
   - Description: Detects Entra/DSI account drift in both directions (DSI internal users that never linked to a matching Entra account, and recently created Entra accounts with no matching DSI user) and reports anomalies via the audit log. Read-only — does not make any automated changes.
