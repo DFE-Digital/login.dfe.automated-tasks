@@ -6,6 +6,7 @@ import {
   getInvitationApiRecords,
 } from "./services/invitations";
 import { filterResults } from "./utils/filterResults";
+import { PROTECTED_TEST_ACCOUNT_EMAILS } from "./utils/protectedTestAccountEmails";
 import { Access } from "../infrastructure/api/dsiInternal/Access";
 import { Organisations } from "../infrastructure/api/dsiInternal/Organisations";
 import {
@@ -16,7 +17,8 @@ import { initialiseAllInvitationModels } from "../infrastructure/database/common
 import { Invitation } from "../infrastructure/database/directories/Invitation";
 
 /**
- * Gets the invitation IDs from the database that match the requirements for unresolved deletions.
+ * Gets the invitation IDs from the database that match the requirements for unresolved deletions,
+ * excluding the protected QA regression-pack accounts in {@link PROTECTED_TEST_ACCOUNT_EMAILS}.
  *
  * @returns A promise containing the unresolved invitation IDs to be removed.
  */
@@ -41,6 +43,7 @@ async function getUnresolvedInvitationIds(): Promise<string[]> {
           { userId: null },
           { completed: false },
           { deactivated: false },
+          { email: { [Op.notIn]: PROTECTED_TEST_ACCOUNT_EMAILS } },
         ],
       },
     })
@@ -48,7 +51,8 @@ async function getUnresolvedInvitationIds(): Promise<string[]> {
 }
 
 /**
- * Removes invitations that are active, incomplete and were created over 3 months ago.
+ * Removes invitations that are active, incomplete and were created over 3 months ago,
+ * excluding the protected QA regression-pack accounts in {@link PROTECTED_TEST_ACCOUNT_EMAILS}.
  *
  * @param timer - Azure function {@link Timer} to handle scheduling information.
  * @param context - Azure function {@link InvocationContext} to log and retrieve invocation data.
