@@ -12,6 +12,7 @@ import {
   DatabaseName,
 } from "../../src/infrastructure/database/common/connection";
 import { generateUsers } from "../testUtils";
+import { PROTECTED_TEST_ACCOUNT_EMAILS } from "../../src/functions/utils/protectedTestAccountEmails";
 
 jest.mock("@azure/functions");
 jest.mock("sequelize");
@@ -101,7 +102,7 @@ describe("Deactivate unused accounts automated task", () => {
     ).rejects.toThrow(`deactivateUnusedAccounts: ${errorMessage}`);
   });
 
-  it("it performs the correct query to retrieve users who've been inactive for 2 years or more", async () => {
+  it("it performs the correct query to retrieve users who've been inactive for 2 years or more, excluding protected QA test accounts", async () => {
     const targetDate = Sequelize.fn(
       "DATEADD",
       Sequelize.literal("YEAR"),
@@ -116,6 +117,7 @@ describe("Deactivate unused accounts automated task", () => {
       where: {
         [Op.and]: [
           { status: 1 },
+          { email: { [Op.notIn]: PROTECTED_TEST_ACCOUNT_EMAILS } },
           {
             [Op.or]: [
               { lastLogin: { [Op.lt]: targetDate } },

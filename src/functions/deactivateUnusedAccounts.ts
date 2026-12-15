@@ -11,9 +11,11 @@ import {
   DatabaseName,
 } from "../infrastructure/database/common/connection";
 import { filterResults } from "./utils/filterResults";
+import { PROTECTED_TEST_ACCOUNT_EMAILS } from "./utils/protectedTestAccountEmails";
 
 /**
- * Deactivates and generates audit logs for any users whose account has been inactive for over 2 years from the current date.
+ * Deactivates and generates audit logs for any users whose account has been inactive for over 2 years from the current date,
+ * excluding the protected QA regression-pack accounts in {@link PROTECTED_TEST_ACCOUNT_EMAILS}.
  *
  * @param timer - Azure function {@link Timer} implementing object.
  * @param context - Azure function {@link InvocationContext} to log and retrieve invocation data.
@@ -49,6 +51,7 @@ export async function deactivateUnusedAccounts(
       where: {
         [Op.and]: [
           { status: 1 },
+          { email: { [Op.notIn]: PROTECTED_TEST_ACCOUNT_EMAILS } },
           {
             [Op.or]: [
               { lastLogin: { [Op.lt]: targetDate } },
