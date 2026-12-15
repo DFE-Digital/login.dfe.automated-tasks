@@ -19,6 +19,7 @@ import {
 } from "../../src/infrastructure/database/common/connection";
 import { initialiseAllInvitationModels } from "../../src/infrastructure/database/common/utils";
 import { Invitation } from "../../src/infrastructure/database/directories/Invitation";
+import { PROTECTED_TEST_ACCOUNT_EMAILS } from "../../src/functions/utils/protectedTestAccountEmails";
 
 jest.mock("@azure/functions");
 jest.mock("../../src/functions/services/invitations");
@@ -116,7 +117,7 @@ describe("Remove unresolved invitations automated task", () => {
     ).rejects.toThrow(`removeUnresolvedInvitations: ${errorMessage}`);
   });
 
-  it("it performs the correct query to retrieve unresolved invitations on the Invitation model", async () => {
+  it("it performs the correct query to retrieve unresolved invitations on the Invitation model, excluding protected QA test accounts", async () => {
     const query = {
       attributes: ["id"],
       where: {
@@ -134,6 +135,7 @@ describe("Remove unresolved invitations automated task", () => {
           { userId: null },
           { completed: false },
           { deactivated: false },
+          { email: { [Op.notIn]: PROTECTED_TEST_ACCOUNT_EMAILS } },
         ],
       },
     };

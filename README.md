@@ -101,7 +101,7 @@ Each function is registered in `src/index.ts` and configured with:
   - Description: Removes any records for users/invitations generated automatically by the test team as part of their regression testing.
 - `removeUnresolvedInvitations`:
   - Default Timer: Midnight on the first day of every month.
-  - Description: Removes invitations that have not been completed in the past 3 months, where no user is linked to them (manually in the DB) and they are not deactivated.
+  - Description: Removes invitations that have not been completed in the past 3 months, where no user is linked to them (manually in the DB) and they are not deactivated. QA regression-pack accounts listed in `src/functions/utils/protectedTestAccountEmails.ts` are excluded from this task.
 
 ## Local Debugging
 
